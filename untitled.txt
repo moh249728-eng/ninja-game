@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عجلة حظ فري فاير الأنمي</title>
+    <style>
+        body {
+            background-color: #1a1a2e;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: #ff4757;
+            text-shadow: 0 0 10px rgba(255, 71, 87, 0.5);
+            margin-bottom: 5px;
+        }
+
+        .balance-container {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            background: #161623;
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 1px solid #ff4757;
+        }
+
+        #diamonds-count {
+            color: #00d2d3;
+            font-weight: bold;
+        }
+
+        /* حاوية العجلة والمؤشر */
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+        }
+
+        /* السهم المؤشر الأعلى */
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #ff4757;
+            z-index: 10;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5));
+        }
+
+        /* العجلة الدائرية */
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #ff4757;
+            background: conic-gradient(
+                #2f3542 0deg 60deg, 
+                #747d8c 60deg 120deg, 
+                #2f3542 120deg 180deg, 
+                #747d8c 180deg 240deg, 
+                #2f3542 240deg 300deg, 
+                #747d8c 300deg 360deg
+            );
+            position: relative;
+            transition: transform 4s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+            box-shadow: 0 0 20px rgba(255, 71, 87, 0.3);
+        }
+
+        /* زر اللف في المنتصف */
+        .spin-btn {
+            margin-top: 30px;
+            padding: 12px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff4757, #ff6b81);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+            transition: 0.2s;
+        }
+
+        .spin-btn:active {
+            transform: scale(0.95);
+        }
+
+        .spin-btn:disabled {
+            background: #57606f;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        #result-message {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            min-height: 24px;
+            color: #2ed573;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>عجلة الحظ اليومية 💎</h1>
+    
+    <div class="balance-container">
+        رصيدك الحالي: <span id="diamonds-count">0</span> 💎
+    </div>
+
+    <div class="wheel-container">
+        <div class="pointer"></div>
+        <div class="wheel" id="wheel"></div>
+    </div>
+
+    <button class="spin-btn" id="spin-button" onclick="spinWheel()">لف العجلة!</button>
+    
+    <div id="result-message"></div>
+
+    <script>
+        // الجوائز المتاحة في العجلة (6 قطاعات) مرتبة عكس عقارب الساعة تبدأ من الأعلى
+        const prizes = [
+            { text: "10 جواهر", value: 10 },
+            { text: "حظ أوفر المرة القادمة", value: 0 },
+            { text: "50 جوهرة", value: 50 },
+            { text: "سكن سلاح مؤقت", value: 0 },
+            { text: "100 جوهرة", value: 100 },
+            { text: "صندوق رقصات", value: 0 }
+        ];
+
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        // تحميل الرصيد الحالي للاعب عند فتح الصفحة
+        let playerDiamonds = parseInt(localStorage.getItem('playerDiamonds')) || 0;
+        document.getElementById('diamonds-count').innerText = playerDiamonds;
+
+        function spinWheel() {
+            if (isSpinning) return;
+            
+            isSpinning = true;
+            document.getElementById('spin-button').disabled = true;
+            document.getElementById('result-message').innerText = "جاري تدوير العجلة...";
+
+            // اختيار جائزة عشوائية (من 0 إلى 5)
+            const prizeIndex = Math.floor(Math.random() * prizes.length);
+            
+            // حساب زاوية القطاع المختار (كل قطاع 60 درجة)
+            const sectorAngle = 360 / prizes.length;
+            
+            // إضافة 5 لفات كاملة (1800 درجة) للسرعة والإثارة، ثم التوقف عند زاوية الجائزة
+            // قمنا بالخصم لتتوافق الزاوية مع المؤشر العلوي
+            const targetAngle = 1800 + (prizeIndex * sectorAngle); 
+            currentRotation += targetAngle;
+
+            const wheel = document.getElementById('wheel');
+            wheel.style.transform = `rotate(-${currentRotation}deg)`;
+
+            // الانتظار حتى تنتهي حركة الأنيميشن (4 ثوانٍ)
+            setTimeout(() => {
+                isSpinning = false;
+                document.getElementById('spin-button').disabled = false;
+                
+                const finalPrize = prizes[prizeIndex];
+                
+                // تحديث البيانات بناءً على الجائزة
+                if (finalPrize.value > 0) {
+                    playerDiamonds += finalPrize.value;
+                    localStorage.setItem('playerDiamonds', playerDiamonds);
+                    document.getElementById('diamonds-count').innerText = playerDiamonds;
+                    document.getElementById('result-message').style.color = "#2ed573";
+                    document.getElementById('result-message').innerText = `🎉 مبروك! فزت بـ ${finalPrize.text}`;
+                } else {
+                    document.getElementById('result-message').style.color = "#ffa502";
+                    document.getElementById('result-message').innerText = `🎁 حصلت على: ${finalPrize.text}`;
+                }
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
