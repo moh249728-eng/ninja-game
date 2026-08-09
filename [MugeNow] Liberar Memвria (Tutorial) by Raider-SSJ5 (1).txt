@@ -1,0 +1,7 @@
+	Tirando os Efeitos Gráficos do Mugen
+
+	Abra a pasta data do seu mugen e então abra o "mugen.cfg" com um editor de texto e então procure a linha em que está escrito [config]
+e onde estiver escrito "DrawShadows = 1" apague o 1 e coloque 0. Com isso você tira as sombras dos personagens liberando memória. E coloque 0 também em "HelperFrameEffects" para liberar mais memória.
+	Depois disso vá em [misc] e em "PlayerCache = 4" troque o 4 pelo 0. ¡¡¡PRONTO!!! agora o seu mugen rodará muito bem pegando chars do Garou, Last Blade, King of Fighters e Street Fighter. A partir de agora só execute o "Atalho para mugen.exe" e nunca o 'mugen.exe" ok?
+
+OBS:.Esse método de liberar memória para o mugen funciona em todas as versões!
